@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Review Analyzer with Posters</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .movie-search {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .search-box button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .movie-card {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .movie-content {
+            display: flex;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .movie-poster {
+            width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .movie-info {
+            flex: 1;
+        }
+
+        .movie-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .movie-meta {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .movie-overview {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .movie-stats {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-value.positive { color: #10b981; }
+        .stat-value.negative { color: #ef4444; }
+        .stat-value.total { color: #667eea; }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .clear-btn {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .result-section {
+            display: none;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-section.positive {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .result-section.negative {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .sentiment-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .sentiment-label {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .confidence-section {
+            margin-top: 20px;
+        }
+
+        .confidence-bar {
+            background: rgba(255,255,255,0.5);
+            border-radius: 25px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            transition: width 1s ease-out;
+        }
+
+        .probabilities {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 20px;
+        }
+
+        .prob-box {
+            flex: 1;
+            background: rgba(255,255,255,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .prob-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .review-history {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .review-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .review-item.positive {
+            border-left-color: #10b981;
+        }
+
+        .review-item.negative {
+            border-left-color: #ef4444;
+        }
+
+        .review-text {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .review-sentiment {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            display: none;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Movie Review Analyzer</h1>
+            <p>Powered by BERT AI + TMDB API</p>
+        </div>
+
+        <div class="content">
+            <!-- Movie Search Section -->
+            <div class="movie-search">
+                <h3 style="margin-bottom: 15px; color: #333;">Search Movie</h3>
+                <div class="search-box">
+                    <input type="text" id="movieSearch" placeholder="Enter movie name (e.g., Inception, Avatar, The Matrix)">
+                    <button onclick="searchMovie()">🔍 Search</button>
+                </div>
+                <div class="loading" id="movieLoading">
+                    <div class="spinner"></div>
+                    <p>Searching for movie...</p>
+                </div>
+            </div>
+
+            <!-- Movie Card -->
+            <div class="movie-card" id="movieCard">
+                <div class="movie-content">
+                    <img id="moviePoster" class="movie-poster" src="" alt="Movie Poster">
+                    <div class="movie-info">
+                        <h2 class="movie-title" id="movieTitle"></h2>
+                        <div class="movie-meta">
+                            <span id="movieYear"></span> | 
+                            <span id="movieRating"></span>
+                        </div>
+                        <p class="movie-overview" id="movieOverview"></p>
+                        
+                        <div class="movie-stats">
+                            <h4 style="margin-bottom: 10px; color: #333;">Review Statistics</h4>
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <div class="stat-value positive" id="positiveCount">0</div>
+                                    <div class="stat-label">Positive</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-value negative" id="negativeCount">0</div>
+                                    <div class="stat-label">Negative</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-value total" id="totalCount">0</div>
+                                    <div class="stat-label">Total Reviews</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Input Section -->
+            <div>
+                <h3 style="margin-bottom: 15px; color: #333;">Write Your Review</h3>
+                <textarea 
+                    id="reviewText" 
+                    placeholder="Type your movie review here..."
+                ></textarea>
+
+                <div class="button-group">
+                    <button class="analyze-btn" onclick="analyzeSentiment()">
+                        🔍 Analyze Review
+                    </button>
+                    <button class="clear-btn" onclick="clearAll()">
+                        🗑️ Clear
+                    </button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing your review...</p>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <div class="sentiment-emoji" id="sentimentEmoji">😊</div>
+                    <div class="sentiment-label" id="sentimentLabel">Positive</div>
+                </div>
+
+                <div class="confidence-section">
+                    <div style="font-size: 1.2em; color: #333; margin-bottom: 10px; font-weight: 600;">Confidence Level</div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill" style="width: 0%">
+                            <span id="confidenceText">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="probabilities">
+                    <div class="prob-box">
+                        <div style="font-weight: 600; color: #333; margin-bottom: 5px;">😞 Negative</div>
+                        <div class="prob-value" id="negativeProb">0%</div>
+                    </div>
+                    <div class="prob-box">
+                        <div style="font-weight: 600; color: #333; margin-bottom: 5px;">😊 Positive</div>
+                        <div class="prob-value" id="positiveProb">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review History -->
+            <div class="review-history" id="reviewHistory" style="display: none;">
+                <h3 style="margin-bottom: 15px; color: #333;">Recent Reviews</h3>
+                <div id="reviewList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TMDB API Key (Get free key from https://www.themoviedb.org/settings/api)
+        const TMDB_API_KEY = '4a4175c1961c10f8e8337a2ca6459cb4'; // Replace with your API key
+        
+        let currentMovie = null;
+        let reviewStats = {
+            positive: 0,
+            negative: 0,
+            total: 0,
+            reviews: []
+        };
+
+        // Search for movie using TMDB API
+        async function searchMovie() {
+            const query = document.getElementById('movieSearch').value.trim();
+            
+            if (!query) {
+                alert('Please enter a movie name');
+                return;
+            }
+
+            document.getElementById('movieLoading').style.display = 'block';
+            document.getElementById('movieCard').style.display = 'none';
+
+            try {
+                const response = await fetch(
+                    `https://api.themoviedb.org/3/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}`
+                );
+                
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    displayMovie(data.results[0]);
+                } else {
+                    alert('Movie not found. Try another name.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error searching movie. Check your API key or internet connection.');
+            } finally {
+                document.getElementById('movieLoading').style.display = 'none';
+            }
+        }
+
+        function displayMovie(movie) {
+            currentMovie = movie;
+            
+            // Reset stats for new movie
+            reviewStats = {
+                positive: 0,
+                negative: 0,
+                total: 0,
+                reviews: []
+            };
+            updateStats();
+            
+            document.getElementById('movieTitle').textContent = movie.title;
+            document.getElementById('movieYear').textContent = movie.release_date ? movie.release_date.split('-')[0] : 'N/A';
+            document.getElementById('movieRating').textContent = `⭐ ${movie.vote_average}/10`;
+            document.getElementById('movieOverview').textContent = movie.overview || 'No overview available.';
+            
+            const posterPath = movie.poster_path 
+                ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+                : 'https://via.placeholder.com/200x300?text=No+Poster';
+            
+            document.getElementById('moviePoster').src = posterPath;
+            document.getElementById('movieCard').style.display = 'block';
+        }
+
+        async function analyzeSentiment() {
+            const reviewText = document.getElementById('reviewText').value.trim();
+            
+            if (!reviewText) {
+                alert('Please enter a review first!');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: reviewText })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server error');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+                
+                // Update statistics
+                updateReviewStats(reviewText, result);
+                
+            } catch (error) {
+                alert('Error: Make sure Flask server is running!');
+                console.error('Error:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(result) {
+            const resultSection = document.getElementById('resultSection');
+            const isPositive = result.label === 1;
+            
+            resultSection.className = 'result-section ' + (isPositive ? 'positive' : 'negative');
+            document.getElementById('sentimentEmoji').textContent = isPositive ? '😊' : '😞';
+            document.getElementById('sentimentLabel').textContent = result.sentiment;
+            
+            const confidencePercent = Math.round(result.confidence * 100);
+            document.getElementById('confidenceFill').style.width = confidencePercent + '%';
+            document.getElementById('confidenceText').textContent = confidencePercent + '%';
+            
+            document.getElementById('positiveProb').textContent = Math.round(result.positive_probability * 100) + '%';
+            document.getElementById('negativeProb').textContent = Math.round(result.negative_probability * 100) + '%';
+            
+            resultSection.style.display = 'block';
+        }
+
+        function updateReviewStats(reviewText, result) {
+            const isPositive = result.label === 1;
+            
+            reviewStats.total++;
+            if (isPositive) {
+                reviewStats.positive++;
+            } else {
+                reviewStats.negative++;
+            }
+            
+            reviewStats.reviews.unshift({
+                text: reviewText,
+                sentiment: result.sentiment,
+                confidence: result.confidence,
+                isPositive: isPositive
+            });
+            
+            // Keep only last 10 reviews
+            if (reviewStats.reviews.length > 10) {
+                reviewStats.reviews.pop();
+            }
+            
+            updateStats();
+            displayReviewHistory();
+        }
+
+        function updateStats() {
+            document.getElementById('positiveCount').textContent = reviewStats.positive;
+            document.getElementById('negativeCount').textContent = reviewStats.negative;
+            document.getElementById('totalCount').textContent = reviewStats.total;
+        }
+
+        function displayReviewHistory() {
+            const reviewList = document.getElementById('reviewList');
+            const historySection = document.getElementById('reviewHistory');
+            
+            if (reviewStats.reviews.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            
+            historySection.style.display = 'block';
+            reviewList.innerHTML = '';
+            
+            reviewStats.reviews.forEach((review, index) => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `review-item ${review.isPositive ? 'positive' : 'negative'}`;
+                reviewItem.innerHTML = `
+                    <div class="review-text">"${review.text.substring(0, 150)}${review.text.length > 150 ? '...' : ''}"</div>
+                    <div class="review-sentiment">
+                        <span>${review.sentiment} (${Math.round(review.confidence * 100)}% confident)</span>
+                        <span>${review.isPositive ? '😊' : '😞'}</span>
+                    </div>
+                `;
+                reviewList.appendChild(reviewItem);
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('reviewText').value = '';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        // Keyboard shortcut
+        document.getElementById('reviewText').addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.key === 'Enter') {
+                analyzeSentiment();
+            }
+        });
+
+        // Search on Enter key
+        document.getElementById('movieSearch').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                searchMovie();
+            }
+        });
+    </script>
+</body>
+</html>

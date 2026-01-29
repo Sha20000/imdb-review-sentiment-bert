@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Hugging Face / datasets
+data/
+.cache/
+~/.cache/
+
+# Model weights
+*.pth
